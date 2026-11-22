@@ -9,7 +9,7 @@ import com.depgraph.GraphController.GraphRequest;
 public class GraphService {
     public record Result(boolean hasCycle, List<String> order, List<String> cycle, int nodeCount, int edgeCount) {}
 
-    public Result resolve(GraphRequest request) {
+    private Graph buildGraph(GraphRequest request) {
         if (request == null || request.nodes() == null || request.edges() == null)
             throw new IllegalArgumentException("nodes and edges are required");
         if (request.nodes().size() > 200 || request.edges().size() > 2000)
@@ -31,6 +31,17 @@ public class GraphService {
             graph.get(edge.dependency()).add(edge.dependent());
             indegree.put(edge.dependent(), indegree.get(edge.dependent()) + 1);
         }
+        return new Graph(graph, indegree);
+    }
+
+    void validate(GraphRequest request) {
+        buildGraph(request);
+    }
+
+    public Result resolve(GraphRequest request) {
+        Graph input = buildGraph(request);
+        Map<String, List<String>> graph = input.adjacency();
+        Map<String, Integer> indegree = input.indegree();
         Queue<String> ready = new ArrayDeque<>();
         indegree.forEach((node, degree) -> { if (degree == 0) ready.add(node); });
         List<String> order = new ArrayList<>();
@@ -44,8 +55,10 @@ public class GraphService {
         }
         boolean hasCycle = order.size() != graph.size();
         return new Result(hasCycle, hasCycle ? List.of() : order,
-                hasCycle ? findCycle(graph) : List.of(), graph.size(), seen.size());
+                hasCycle ? findCycle(graph) : List.of(), graph.size(), request.edges().size());
     }
+
+    private record Graph(Map<String, List<String>> adjacency, Map<String, Integer> indegree) {}
 
     // Iterative DFS avoids stack overflow for long chains; gray nodes are on the current path.
     private List<String> findCycle(Map<String, List<String>> graph) {

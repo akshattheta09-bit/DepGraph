@@ -2,7 +2,7 @@
 
 ## Objective and scope
 
-Given named packages and prerequisite relationships, build a directed graph, display relationships, return an installation order if one exists, and report a concrete cycle otherwise. This educational resolver does not install software, query a package registry, handle version ranges, or persist data. The MVP stores the graph in React state and sends a snapshot to a stateless API; refreshing restores the sample.
+Given named packages and prerequisite relationships, build a directed graph, display relationships, return an installation order if one exists, and report a concrete cycle otherwise. This educational resolver does not install software, query a package registry, handle version ranges, or persist data. The workspace stores the graph in the Spring session. Refreshing preserves edits until the session expires. The JSON API remains stateless.
 
 ## Architecture and folders
 
@@ -12,20 +12,18 @@ DepGraph/
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/depgraph/
-│       │   ├── DepGraphApplication.java   # Spring entry point
-│       │   ├── GraphController.java      # request and HTTP boundary
-│       │   └── GraphService.java         # validation and graph algorithms
-│       ├── main/resources/application.properties
-│       └── test/java/com/depgraph/        # service and HTTP tests
-├── frontend/
-│   ├── package.json
-│   ├── vite.config.js                    # dev API proxy
-│   └── src/{main.jsx,style.css}           # React UI and styles
+│       │   ├── DepGraphApplication.java
+│       │   ├── GraphController.java
+│       │   ├── GraphService.java
+│       │   ├── WorkspaceController.java
+│       │   └── WorkspacePage.java
+│       ├── main/resources/static/workspace.css
+│       └── test/java/com/depgraph/
 ├── docs/BLUEPRINT.md
 └── README.md
 ```
 
-Data flow: React editor → JSON POST → controller → validated adjacency list → Kahn topological sort → optional DFS cycle path → result rendered by React. An edge `dependency → dependent` means install the dependency first.
+Data flow: HTML form → Java workspace controller → validated adjacency list → Kahn topological sort → optional DFS cycle path → result rendered as HTML by Java. An edge `dependency → dependent` means install the dependency first.
 
 ## DSA design
 
@@ -34,10 +32,12 @@ Data flow: React editor → JSON POST → controller → validated adjacency lis
 3. If fewer than V nodes are processed, run iterative three-color DFS. An edge to a gray node identifies a back edge. Follow parent links to return a closed, actual cycle. The cycle can be a self-loop. Never display a partial Kahn order as a complete solution.
 4. Both phases take O(V + E) time and O(V + E) space, including the adjacency list. Limits keep the classroom demo manageable.
 
-## API contract
+## Routes and API contract
 
 | Method | Endpoint | Purpose | Status |
 | --- | --- | --- | --- |
+| GET | `/` | Render the workspace and result | Implemented |
+| POST | `/workspace` | Edit or resolve the session graph and redirect | Implemented |
 | POST | `/api/graphs/resolve` | Validate a graph and return order or cycle | Implemented; 200 for either algorithm result, 400 for invalid input |
 
 See README for the exact request, response, validation rules and curl example. A single stateless endpoint avoids database setup. Optional future persistence could add `POST /api/projects`, `GET /api/projects/{id}`, `PUT /api/projects/{id}`, and `DELETE /api/projects/{id}` after a database and corresponding UI are implemented; these endpoints do not exist in the MVP.
@@ -45,7 +45,7 @@ See README for the exact request, response, validation rules and curl example. A
 ## UI pages and states
 
 - **Resolver:** add/remove packages, add/remove relationships, load sample, clear workspace, resolve. Relationships read “package depends on prerequisite.” Results show an ordered list or closed cycle path; errors and loading have visible states. Self-loops are allowed for teaching cycle detection.
-- **How it works:** explains edge direction, topological sorting, cycle detection and complexity.
+- **How resolution works:** explains edge direction, topological sorting, cycle detection and complexity.
 - **Optional later:** saved-project list/editor and a graph visualization. Do not promise these for submission unless implemented and tested. A relationship list is sufficient for the initial demo.
 
 ## 10-day development plan
@@ -57,8 +57,8 @@ See README for the exact request, response, validation rules and curl example. A
 | 3 | Validate graph and implement adjacency list and Kahn's algorithm | DAG and disconnected graph tests |
 | 4 | Add iterative DFS cycle extraction | Cycle, self-loop and invalid input tests |
 | 5 | Expose endpoint and test HTTP contract | curl and HTTP tests pass |
-| 6 | Create React editor for nodes and edges | Add/remove and input checks work |
-| 7 | Connect API and display order, cycles and errors | End-to-end demo works |
+| 6 | Create the Java-rendered editor for nodes and edges | Add/remove and input checks work |
+| 7 | Connect the editor to the graph service and display results | End-to-end demo works |
 | 8 | Polish responsive layout and explain algorithms | Test on desktop and narrow viewport |
 | 9 | Run regression checks, capture screenshots and record results | Submission evidence and known limitations |
 | 10 | Prepare report, slides and viva; rehearse demo | Final submission package |
@@ -72,7 +72,7 @@ The initial implementation covers much of days 1–7. Days 8–10 remain useful 
 - Duplicate/blank names, duplicate edge, unknown endpoints, malformed JSON and limits.
 - Remove a package with edges; ensure its relationships disappear. Confirm results are cleared after editing.
 - Demonstrate sample → resolve → add a cycle → resolve → remove an edge → resolve again.
-- Run backend tests and frontend production build. Test manually with both servers running and a narrow viewport. Capture your own screenshots for the report.
+- Run the Maven tests. Test manually with Spring Boot running and a narrow viewport. Capture your own screenshots for the report.
 
 ## Viva prompts
 

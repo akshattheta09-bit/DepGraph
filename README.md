@@ -1,32 +1,21 @@
 # DepGraph — Dependency Resolver
 
-A practical DSA college project that models packages as a directed graph, computes a valid installation order, and explains circular dependencies. The current MVP is a Java Spring Boot API and React/Vite interface; graphs live in the browser for the current session and are not saved to a database.
-
-## Requirements
-
-- JDK 17–25 (JDK 24 was used for verification); Maven is provided by the wrapper
-- Node.js 20.19+ or 22.12+ and npm
+DepGraph is a DSA college project that models packages as a directed graph, computes a valid installation order, and explains circular dependencies. Java and Spring Boot serve the workspace and JSON API in one process. Workspace changes live in your browser session.
 
 ## Run locally
 
-In one terminal:
+Use JDK 17–25. On this Mac, select the installed JDK 24 if your default is Java 26:
+
+```sh
+export JAVA_HOME=$(/usr/libexec/java_home -v 24)
+```
 
 ```sh
 cd backend
 ./mvnw spring-boot:run
 ```
 
-In another:
-
-```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-The Maven wrapper downloads Maven on its first run, so an internet connection is needed initially. On Windows use `mvnw.cmd` instead of `./mvnw`.
-
-Open the local URL printed by Vite (usually http://localhost:5173). Vite proxies `/api` to the backend at port 8080. For a production deployment, serve the frontend and proxy `/api` to the backend from the same origin; the dev proxy does not apply to `npm run preview`.
+Open http://localhost:8080. The Maven wrapper downloads Maven and build dependencies on the first run. On Windows use `mvnw.cmd`. If port 8080 is occupied, run `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081` and open http://localhost:8081.
 
 ## Try it
 
@@ -64,7 +53,6 @@ curl -X POST http://localhost:8080/api/graphs/resolve \
 
 ```sh
 cd backend && ./mvnw test
-cd ../frontend && npm ci && npm run build
 ```
 
 See [the blueprint](docs/BLUEPRINT.md) for architecture, algorithms, API, planned enhancements, viva talking points and a day-by-day submission plan.

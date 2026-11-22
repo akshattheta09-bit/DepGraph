@@ -6,7 +6,7 @@ Use this as speaking notes and adapt the title, team members, institution and da
 
 - **Title:** DepGraph — Dependency Resolver
 - **Domain:** Data structures and algorithms / web application
-- **Technology:** Java, Spring Boot, React, Vite, Maven
+- **Technology:** Java, Spring Boot, HTML, CSS, Maven
 - **Core concepts:** Directed graph, adjacency list, indegree, queue, topological sort, depth-first search
 - **Project type:** Educational simulation; no package installation or database
 
@@ -28,20 +28,20 @@ Software packages, courses, tasks, and build steps often rely on other items. Fo
 
 ## Scope and limitations
 
-The app is a classroom demonstration. It accepts up to 200 packages and 2,000 relationships, including disconnected packages and self-loops. It does **not** install packages, query registries, resolve versions, authenticate users, or persist projects. Graphs are held in browser state; refresh resets to the example. The result is a list of relationships and an order, not a drawn network graph. Multiple installation orders can be valid.
+The app is a classroom demonstration. It accepts up to 200 packages and 2,000 relationships, including disconnected packages and self-loops. It does **not** install packages, query registries, resolve versions, authenticate users, or persist projects. Graphs are held in the server session. Refresh keeps edits, and a new session starts with the example. The result is a list of relationships and an order, not a drawn network graph. Multiple installation orders can be valid.
 
 ## Architecture and data flow
 
 ```text
-User → React interface → POST /api/graphs/resolve → Spring Boot controller
+User → HTML form → Spring Boot workspace controller → Java graph service
      → graph validation → adjacency list and indegrees → Kahn's algorithm
-     → if needed, DFS cycle detection → JSON response → React result
+     → DFS if a cycle exists → server-rendered HTML result
 ```
 
-- **React:** add or remove packages and dependencies, send the graph, display results and validation errors.
-- **Spring Boot controller:** accepts the JSON request and returns the result or an HTTP 400 for invalid input.
-- **Graph service:** validates inputs, constructs adjacency lists, performs the algorithms and returns counts, order and cycle.
-- **Storage:** none; each request contains the full graph.
+- **Workspace controller:** handles forms and keeps the current workspace in the server session.
+- **Java renderer:** generates the forms, dependency table, and results as HTML.
+- **Graph service:** validates input, builds the graph, and performs sorting and cycle detection.
+- **JSON API:** exposes the same graph service to HTTP clients separately from the workspace.
 
 ## Graph model and algorithms
 
@@ -75,9 +75,9 @@ For a cycle, HTTP 200 returns `hasCycle: true`, an empty `order`, and a closed `
 
 ## Two-minute presentation script
 
-“Good morning. Our project is DepGraph, a dependency resolver built with Java Spring Boot and React. Dependencies occur when one package or task needs another one first. Choosing the wrong order can cause failure, and circular dependencies make a valid order impossible.
+“Good morning. Our project is DepGraph, a dependency resolver built with Java and Spring Boot. Dependencies occur when one package or task needs another one first. Choosing the wrong order can cause failure, and circular dependencies make a valid order impossible.
 
-We model packages as vertices in a directed graph. An edge goes from a prerequisite to the package that needs it. The user enters packages and relationships in the React interface; the complete graph is sent to our Spring Boot API.
+We model packages as vertices in a directed graph. An edge goes from a prerequisite to the package that needs it. The user edits packages and relationships through forms. Our Spring Boot controller sends the graph to the Java resolver and renders the result in the browser.
 
 The backend uses Kahn's topological sorting algorithm. It starts with packages that have no prerequisites and processes their dependents. If all packages are processed, the output is a valid installation order. If not, we use depth-first search to find a specific cycle and show it to the user. Both algorithms have linear complexity in the number of vertices and edges.
 
@@ -85,15 +85,15 @@ I'll demonstrate the sample, introduce a cycle, and then remove it. This is a si
 
 ## Live demo checklist
 
-Before presenting: start both servers using the README, open the printed Vite URL, and leave the example loaded. Have a screenshot or the API example ready as backup.
+Before presenting: start Spring Boot using the README, open http://localhost:8080, and leave the example loaded. Have a screenshot or the API example ready as backup.
 
 1. Point out the four example packages and relationships. Core is a prerequisite of Auth and UI Kit; both are prerequisites of Web App.
 2. Click **Resolve dependencies**. Explain that Core appears before Auth and UI Kit, and Web App appears after both. Their relative order may vary.
 3. Under dependencies select **Core** as the package and **Web App** as the prerequisite; add the relationship. This means “Core depends on Web App.”
 4. Resolve again. Read the closed cycle displayed, for example `Web App → Core → Auth → Web App` (the exact cycle can vary). Explain why every member cannot come first.
-5. Remove **Core depends on Web App** and resolve again to demonstrate recovery. Show **How it works** if time permits.
+5. Remove **Core depends on Web App** and resolve again to demonstrate recovery. Show **How resolution works** if time permits.
 
-If the frontend says it cannot connect, confirm the backend is running on port 8080 and the frontend on 5173. See README for commands. Do not claim actual installation or persistence.
+If the page does not open, confirm Spring Boot is running on port 8080. See README for commands. Do not claim actual installation or persistence.
 
 ## Suggested slide outline
 
@@ -130,7 +130,7 @@ If the frontend says it cannot connect, confirm the backend is running on port 8
 
 **What are the limitations?** No persistent storage, real installation, version constraints, authentication, registry integration or visual graph canvas.
 
-**How was it tested?** Backend service tests cover ordering, cycle paths, self-loops and invalid graphs; HTTP tests cover success and validation. The frontend production build and manual demo should also be checked.
+**How was it tested?** Backend service tests cover ordering, cycle paths, self-loops and invalid graphs; HTTP tests cover success and validation. The workspace test covers the form flow from a valid order to a cycle and back.
 
 ## Report outline
 
