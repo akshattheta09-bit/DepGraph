@@ -4,7 +4,7 @@ A practical DSA college project that models packages as a directed graph, comput
 
 ## Requirements
 
-- JDK 17–25 (JDK 24 was used for verification); Maven 3.6.3+
+- JDK 17–25 (JDK 24 was used for verification); Maven is provided by the wrapper
 - Node.js 20.19+ or 22.12+ and npm
 
 ## Run locally
@@ -13,7 +13,7 @@ In one terminal:
 
 ```sh
 cd backend
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 In another:
@@ -23,6 +23,8 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+The Maven wrapper downloads Maven on its first run, so an internet connection is needed initially. On Windows use `mvnw.cmd` instead of `./mvnw`.
 
 Open the local URL printed by Vite (usually http://localhost:5173). Vite proxies `/api` to the backend at port 8080. For a production deployment, serve the frontend and proxy `/api` to the backend from the same origin; the dev proxy does not apply to `npm run preview`.
 
@@ -61,8 +63,10 @@ curl -X POST http://localhost:8080/api/graphs/resolve \
 ## Verify
 
 ```sh
-cd backend && mvn test
+cd backend && ./mvnw test
 cd ../frontend && npm ci && npm run build
 ```
 
 See [the blueprint](docs/BLUEPRINT.md) for architecture, algorithms, API, planned enhancements, viva talking points and a day-by-day submission plan.
+
+For your presentation, use the [presentation guide](docs/PRESENTATION_GUIDE.md), including the demo script and viva questions.
