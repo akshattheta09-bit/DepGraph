@@ -1,6 +1,6 @@
 # DepGraph — Dependency Resolver
 
-DepGraph is a DSA college project that models packages as a directed graph, computes a valid installation order, and explains circular dependencies. Java and Spring Boot serve the workspace and JSON API in one process. Workspace changes live in your browser session.
+DepGraph is a DSA college project that models packages as a directed graph, computes a valid installation order, and explains circular dependencies. Java and Spring Boot serve the workspace and JSON API in one process. The graph is stored in the Spring server session, not in a persistent database; refreshing preserves edits until that session expires. The JSON API is stateless.
 
 ## Run locally
 
@@ -51,9 +51,14 @@ curl -X POST http://localhost:8080/api/graphs/resolve \
 
 ## Verify
 
+From the repository root, use JDK 17 or later within the supported range and run the tests with the committed Maven wrapper:
+
 ```sh
-cd backend && ./mvnw test
+java -version
+cd backend && ./mvnw -B test
 ```
+
+The graph tests cover valid dependency orders, invalid input, self-loops and actual cycle paths. Nodes downstream from a cycle are not necessarily part of the cycle.
 
 See [the blueprint](docs/BLUEPRINT.md) for architecture, algorithms, API, planned enhancements, viva talking points and a day-by-day submission plan.
 
