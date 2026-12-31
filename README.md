@@ -58,7 +58,7 @@ java -version
 cd backend && ./mvnw -B test
 ```
 
-The graph tests cover valid dependency orders, invalid input, self-loops and actual cycle paths. Nodes downstream from a cycle are not necessarily part of the cycle.
+The graph tests cover valid dependency orders, invalid input, self-loops and actual cycle paths. Nodes downstream from a cycle are not necessarily part of the cycle. For example, with `a → b`, `b → a`, and `b → c`, all three packages are blocked, but only `a` and `b` form the cycle.
 
 See [the blueprint](docs/BLUEPRINT.md) for architecture, algorithms, API, planned enhancements, viva talking points and a day-by-day submission plan.
 
